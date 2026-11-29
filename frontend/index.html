@@ -579,6 +579,36 @@
 
 <section class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
 <div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i></div>
+<div>
+<h2 class="font-bold">Безопасность</h2>
+<p class="text-sm text-gray-500 dark:text-gray-400">Смена пароля</p>
+</div>
+</div>
+<form id="changePasswordForm" onsubmit="handleChangePassword(event)" class="space-y-3" novalidate>
+<div>
+<label class="block text-sm font-semibold mb-1.5">Текущий пароль</label>
+<input type="password" id="settingsOldPassword" required autocomplete="current-password" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<label class="block text-sm font-semibold mb-1.5">Новый пароль</label>
+<input type="password" id="settingsNewPassword" required minlength="6" autocomplete="new-password" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+</div>
+<div>
+<label class="block text-sm font-semibold mb-1.5">Повторите новый</label>
+<input type="password" id="settingsRepeatPassword" required minlength="6" autocomplete="new-password" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+</div>
+</div>
+<div class="flex items-center gap-3 pt-1">
+<button type="submit" id="changePasswordBtn" class="px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-semibold transition-colors btn-hover">Сменить пароль</button>
+<span id="changePasswordHint" class="text-xs text-gray-400">Минимум 6 символов</span>
+</div>
+</form>
+</section>
+
+<section class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 mb-6">
+<div class="flex items-center gap-3 mb-4">
 <div class="w-10 h-10 rounded-lg bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center"><i data-lucide="user-cog" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i></div>
 <div>
 <h2 class="font-bold">Аккаунт</h2>
@@ -1064,7 +1094,7 @@
   </svg>
   <span class="text-sm font-normal text-zinc-300">Нет подключения к интернету</span>
 </div>
-<script src="main.js?v=20261128" defer></script>
+<script src="main.js?v=20261130" defer></script>
 <!-- Яндекс.Метрика: загружается ТОЛЬКО после согласия пользователя на cookies. При отказе данные не собираются. -->
 <script>
 (function () {

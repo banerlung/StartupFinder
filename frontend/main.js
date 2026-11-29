@@ -173,6 +173,39 @@ function switchMainTab(tab) {
 }
 // ============ AUTH ============
 // ============ SETTINGS: NOTIFICATIONS & DATA EXPORT ============
+// ============ SETTINGS: CHANGE PASSWORD ============
+async function handleChangePassword(e) {
+    e.preventDefault();
+    const oldPass = document.getElementById('settingsOldPassword').value;
+    const newPass = document.getElementById('settingsNewPassword').value;
+    const repeat = document.getElementById('settingsRepeatPassword').value;
+    const btn = document.getElementById('changePasswordBtn');
+
+    if (newPass.length < 6) { showToast('Новый пароль — минимум 6 символов', 'error'); return; }
+    if (newPass !== repeat) { showToast('Новые пароли не совпадают', 'error'); return; }
+    if (newPass === oldPass) { showToast('Новый пароль совпадает с текущим', 'error'); return; }
+
+    btn.disabled = true;
+    try {
+        const res = await fetch(`${API_URL}/api/change-password`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...authHeaders() },
+            body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            showToast(data.error?.message || 'Не удалось сменить пароль', 'error');
+            return;
+        }
+        document.getElementById('changePasswordForm').reset();
+        showToast('Пароль успешно изменён', 'success');
+    } catch (err) {
+        showToast('Ошибка соединения с сервером', 'error');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
 async function loadNotificationSettings() {
     if (!state.user) return;
     try {
