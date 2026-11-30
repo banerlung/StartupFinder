@@ -38,7 +38,7 @@
 <script src="vendor/lucide.min.js?v=20261124" defer></script>
 
 <link rel="stylesheet" href="vendor/fonts.css?v=20261123">
-<link rel="stylesheet" href="style.css?v=20261129">
+<link rel="stylesheet" href="style.css?v=20261201">
 <base target="_blank">
 </head>
 <body class="auth-loading bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
@@ -321,12 +321,24 @@
 </select>
 </div>
 <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-<label class="block text-sm font-semibold mb-2">Технологии (стек через запятую)</label>
-<input type="text" id="createStack" placeholder="React, Node.js, PostgreSQL" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+<label class="block text-sm font-semibold mb-2">Технологии (стек)</label>
+<div class="tag-input" id="createStackTags">
+<div class="tag-input-chips"></div>
+<div class="tag-input-row">
+<input type="text" class="tag-input-field input-field flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="React, Node.js — Enter или «+ Добавить»" maxlength="60">
+<button type="button" class="tag-input-add">+ Добавить</button>
+</div>
+</div>
 </div>
 <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-<label class="block text-sm font-semibold mb-2">Кого вы ищете (вакансии через запятую) <span class="text-red-500">*</span></label>
-<input type="text" id="createVacancies" placeholder="Дизайнер, frontend-разработчик" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+<label class="block text-sm font-semibold mb-2">Кого вы ищете <span class="text-red-500">*</span></label>
+<div class="tag-input" id="createVacanciesTags">
+<div class="tag-input-chips"></div>
+<div class="tag-input-row">
+<input type="text" class="tag-input-field input-field flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Дизайнер, frontend-разработчик — Enter или «+ Добавить»" maxlength="60">
+<button type="button" class="tag-input-add">+ Добавить</button>
+</div>
+</div>
 </div>
 <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
 <label class="block text-sm font-semibold mb-2">Telegram для связи</label>
@@ -336,8 +348,14 @@
 </div>
 </div>
 <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-<label class="block text-sm font-semibold mb-2">Дополнительные контакты (через запятую)</label>
-<input type="text" id="createContacts" placeholder="Email, VK, GitHub" class="input-field w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+<label class="block text-sm font-semibold mb-2">Дополнительные контакты</label>
+<div class="tag-input" id="createContactsTags">
+<div class="tag-input-chips"></div>
+<div class="tag-input-row">
+<input type="text" class="tag-input-field input-field flex-1 px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Email, VK, GitHub — Enter или «+ Добавить»" maxlength="80">
+<button type="button" class="tag-input-add">+ Добавить</button>
+</div>
+</div>
 </div>
 <div id="createContactsError" class="hidden text-sm text-red-500">Укажите хотя бы один способ связи (Telegram или контакт)</div>
 <div class="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4">
@@ -893,10 +911,10 @@
 <div><label class="block text-sm font-semibold mb-1.5">Изображение проекта</label><input type="file" id="editStartupImage" accept="image/jpeg,image/png,image/webp" class="input-field w-full px-4 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"><p class="text-xs text-gray-500 mt-1">Оставьте пустым, чтобы сохранить текущее изображение. Максимум 5 МБ.</p></div>
 <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" id="editStartupIsPaid" class="w-4 h-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500"><span class="text-sm font-semibold flex items-center gap-1.5"><i data-lucide="wallet" class="w-4 h-4 text-green-600 dark:text-green-400"></i>Проект с оплатой</span></label>
 <div><label class="block text-sm font-semibold mb-1.5">Категория</label><select id="editStartupCategory" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none"><option value="web">Web</option><option value="mobile">Mobile</option><option value="ai">AI</option><option value="telegram">Telegram</option><option value="gamedev">GameDev</option><option value="roblox">Roblox</option><option value="other">Другое</option></select></div>
-<div><label class="block text-sm font-semibold mb-1.5">Технологии (стек)</label><input type="text" id="editStartupStack" placeholder="React, Node.js, ..." class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none"></div>
-<div><label class="block text-sm font-semibold mb-1.5">Кого вы ищете (вакансии через запятую) <span class="text-red-500">*</span></label><input type="text" id="editVacancies" placeholder="Дизайнер, frontend-разработчик" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none"></div>
+<div><label class="block text-sm font-semibold mb-1.5">Технологии (стек)</label><div class="tag-input" id="editStartupStackTags"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="React, Node.js" maxlength="60"><button type="button" class="tag-input-add">+ Добавить</button></div></div></div>
+<div><label class="block text-sm font-semibold mb-1.5">Кого вы ищете <span class="text-red-500">*</span></label><div class="tag-input" id="editVacanciesTags"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Дизайнер, frontend-разработчик" maxlength="60"><button type="button" class="tag-input-add">+ Добавить</button></div></div></div>
 <div><label class="block text-sm font-semibold mb-1.5">Telegram для связи (без @)</label><input type="text" id="editStartupTelegram" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none"></div>
-<div><label class="block text-sm font-semibold mb-1.5">Дополнительные контакты (через запятую)</label><input type="text" id="editContacts" placeholder="Email, VK, GitHub..." class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none"></div>
+<div><label class="block text-sm font-semibold mb-1.5">Дополнительные контакты</label><div class="tag-input" id="editContactsTags"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Email, VK, GitHub" maxlength="80"><button type="button" class="tag-input-add">+ Добавить</button></div></div></div>
 <button type="submit" class="hidden" aria-hidden="true"></button>
 </form>
 <div class="p-6 border-t border-gray-200 dark:border-gray-800 flex gap-3">
@@ -1006,8 +1024,7 @@
 
           <div>
             <label class="block text-sm font-semibold mb-1.5">Стек технологий</label>
-            <input type="text" id="editProfileStack" placeholder="React, Node.js, PostgreSQL" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
-            <p class="text-xs text-gray-500 mt-1">Через запятую</p>
+            <div class="tag-input" id="editProfileStackTags"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="React, Node.js, PostgreSQL" maxlength="60"><button type="button" class="tag-input-add">+ Добавить</button></div></div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -1052,8 +1069,8 @@
       </div>
 
       <div>
-        <label class="block text-sm font-semibold mb-1.5">Контакты (через запятую)</label>
-        <input type="text" id="editProfileContacts" placeholder="Email, VK, GitHub..." class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+        <label class="block text-sm font-semibold mb-1.5">Контакты</label>
+        <div class="tag-input" id="editProfileContactsTags"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Email, VK, GitHub" maxlength="80"><button type="button" class="tag-input-add">+ Добавить</button></div></div>
       </div>
 
       <button type="submit" class="hidden" aria-hidden="true"></button>
@@ -1078,7 +1095,7 @@
   </svg>
   <span class="text-sm font-normal text-zinc-300">Нет подключения к интернету</span>
 </div>
-<script src="main.js?v=20261130" defer></script>
+<script src="main.js?v=20261201" defer></script>
 <!-- Яндекс.Метрика: загружается ТОЛЬКО после согласия пользователя на cookies. При отказе данные не собираются. -->
 <script>
 (function () {

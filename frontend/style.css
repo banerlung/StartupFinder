@@ -3550,3 +3550,76 @@ color: #ffffff;
     display: none;
   }
 }
+
+/* ================================================
+   Tag-input: ввод списков чипами (вакансии, стек, контакты)
+   ================================================ */
+.tag-input-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tag-chip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #fff7ed;
+  border: 1px solid #ffedd5;
+  color: #c2410c;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.dark .tag-chip-item {
+  background: rgba(124, 45, 18, .25);
+  border-color: rgba(249, 115, 22, .3);
+  color: #fdba74;
+}
+
+.tag-chip-item button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+  font-weight: 700;
+}
+
+.tag-chip-item button:hover {
+  opacity: .7;
+}
+
+.tag-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.tag-input-add {
+  padding: 0 16px;
+  background: #F97316;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity .15s ease;
+}
+
+.tag-input-add:hover {
+  opacity: .9;
+}
+
+@media (max-width: 767px) {
+  .tag-input-add {
+    min-height: 44px;
+  }
+}

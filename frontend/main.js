@@ -1373,6 +1373,7 @@ function resetCreateForm() {
     document.getElementById('createForm').reset();
     document.getElementById('createDescCount').textContent = '0';
     document.getElementById('createContactsError').classList.add('hidden');
+    ['createStackTags', 'createVacanciesTags', 'createContactsTags'].forEach(id => tagInputs[id]?.clear());
 }
 
 function validateFileSize(inputId, maxMB = 5) {
@@ -1385,16 +1386,71 @@ function validateFileSize(inputId, maxMB = 5) {
     return true;
 }
 
+// ============ TAG-INPUT (чипы вместо ввода через запятую) ============
+const tagInputs = {};
+
+function initTagInput(id) {
+    const root = document.getElementById(id);
+    if (!root) return;
+    const chipsEl = root.querySelector('.tag-input-chips');
+    const field = root.querySelector('.tag-input-field');
+    const state = { values: [] };
+
+    function render() {
+        chipsEl.innerHTML = state.values.map((v, i) =>
+            `<span class="tag-chip-item">${escapeHtml(v)}<button type="button" onclick="removeTag('${id}', ${i})" aria-label="Удалить">×</button></span>`
+        ).join('');
+    }
+
+    function add(raw) {
+        const val = raw.trim().replace(/,+$/, '').trim();
+        if (!val) return false;
+        if (state.values.length >= 15) { showToast('Максимум 15 элементов', 'error'); return false; }
+        if (state.values.some(x => x.toLowerCase() === val.toLowerCase())) return false;
+        state.values.push(val);
+        render();
+        return true;
+    }
+
+    field.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            if (add(field.value)) field.value = '';
+        }
+    });
+    root.querySelector('.tag-input-add').addEventListener('click', () => {
+        if (add(field.value)) field.value = '';
+        field.focus();
+    });
+
+    tagInputs[id] = {
+        getValues: () => [...state.values],
+        setValues: (arr) => { state.values = (arr || []).map(String); render(); },
+        clear: () => { state.values = []; field.value = ''; render(); },
+        focus: () => field.focus(),
+        _remove: (i) => { state.values.splice(i, 1); render(); },
+    };
+}
+
+function removeTag(id, idx) {
+    if (tagInputs[id]) tagInputs[id]._remove(idx);
+}
+
+function initAllTagInputs() {
+    ['createStackTags', 'createVacanciesTags', 'createContactsTags',
+     'editStartupStackTags', 'editVacanciesTags', 'editContactsTags',
+     'editProfileStackTags', 'editProfileContactsTags'
+    ].forEach(initTagInput);
+}
+document.addEventListener('DOMContentLoaded', initAllTagInputs);
+
 async function handleCreateSubmit(e) {
     e.preventDefault();
     if (!state.user) { openModal('loginModal'); return; }
 
-    // Контакты и вакансии вводятся одной строкой через запятую
-    const contactInput = document.getElementById('createContacts');
-    const contacts = contactInput.value.split(',').map(v => v.trim()).filter(Boolean);
-
-    const vacancyInput = document.getElementById('createVacancies');
-    const vacancies = vacancyInput.value.split(',').map(v => v.trim()).filter(Boolean);
+    // Контакты и вакансии вводятся чипами (tag-input)
+    const contacts = tagInputs.createContactsTags.getValues();
+    const vacancies = tagInputs.createVacanciesTags.getValues();
 
     const telegram = cleanTelegram(document.getElementById('createTelegram').value);
     if (!telegram && contacts.length === 0) {
@@ -1404,7 +1460,7 @@ async function handleCreateSubmit(e) {
     }
     if (vacancies.length === 0) {
         showToast('Укажите хотя бы одну вакансию', 'error');
-        vacancyInput.focus();
+        tagInputs.createVacanciesTags.focus();
         return;
     }
     document.getElementById('createContactsError').classList.add('hidden');
@@ -1419,7 +1475,7 @@ async function handleCreateSubmit(e) {
     formData.append('description', document.getElementById('createDescription').value);
     formData.append('is_paid', document.getElementById('createIsPaid').checked);
     formData.append('category', document.getElementById('createCategory').value);
-    formData.append('stack', document.getElementById('createStack').value);
+    formData.append('stack', tagInputs.createStackTags.getValues().join(', '));
     formData.append('telegram', telegram);
     formData.append('vacancies', JSON.stringify(vacancies));
     formData.append('contacts', JSON.stringify(contacts));
@@ -1773,19 +1829,20 @@ function openEditStartup(id) {
     document.getElementById('editDescCount').textContent = (startup.description || '').length;
     document.getElementById('editStartupIsPaid').checked = !!startup.is_paid;
     document.getElementById('editStartupCategory').value = startup.category || 'other';
-    document.getElementById('editStartupStack').value = Array.isArray(startup.stack) ? startup.stack.join(', ') : (startup.stack || '');
+    tagInputs.editStartupStackTags.setValues(Array.isArray(startup.stack) ? startup.stack : String(startup.stack || '').split(',').map(s => s.trim()).filter(Boolean));
     document.getElementById('editStartupTelegram').value = startup.telegram || '';
-    document.getElementById('editVacancies').value = parseArray(startup.vacancies).join(', ');
-    document.getElementById('editContacts').value = parseArray(startup.contacts).join(', ');
+    tagInputs.editVacanciesTags.setValues(parseArray(startup.vacancies));
+    tagInputs.editContactsTags.setValues(parseArray(startup.contacts));
     openModal('editStartupModal');
     refreshIcons();
 }
 
 async function handleEditStartupSubmit(e) {
     e.preventDefault();
-    const vacancies = document.getElementById('editVacancies').value.split(',').map(v => v.trim()).filter(Boolean);
+    const vacancies = tagInputs.editVacanciesTags.getValues();
     if(vacancies.length === 0) {
         showToast("Нельзя сохранить проект без указания хотя бы одной вакансии ", "error");
+        tagInputs.editVacanciesTags.focus();
         return;
     }
     if (!validateFileSize('editStartupImage', 5)) return;
@@ -1794,10 +1851,10 @@ async function handleEditStartupSubmit(e) {
     formData.append('description', document.getElementById('editStartupDescription').value);
     formData.append('is_paid', document.getElementById('editStartupIsPaid').checked);
     formData.append('category', document.getElementById('editStartupCategory').value);
-    formData.append('stack', document.getElementById('editStartupStack').value);
+    formData.append('stack', tagInputs.editStartupStackTags.getValues().join(', '));
     formData.append('telegram', cleanTelegram(document.getElementById('editStartupTelegram').value));
     formData.append('vacancies', JSON.stringify(vacancies));
-    formData.append('contacts', JSON.stringify(document.getElementById('editContacts').value.split(',').map(c => c.trim()).filter(Boolean)));
+    formData.append('contacts', JSON.stringify(tagInputs.editContactsTags.getValues()));
     const imageFile = document.getElementById('editStartupImage')?.files[0];
     if (imageFile) formData.append('image', imageFile);
 
@@ -1844,14 +1901,14 @@ function openEditProfileModal() {
     document.getElementById('editProfileDescCount').textContent = (state.user.description || '').length;
 
     document.getElementById('editProfileRole').value = state.user.role || '';
-    document.getElementById('editProfileStack').value = state.user.stack || '';
+    tagInputs.editProfileStackTags.setValues((state.user.stack || '').split(',').map(s => s.trim()).filter(Boolean));
     document.getElementById('editProfileExperience').value = state.user.experience ?? '';
     document.getElementById('editProfileLevel').value = state.user.level ?? '';
     document.getElementById('editProfileGithub').value = state.user.github || '';
     document.getElementById('editProfileIsOpenToWork').checked = !!state.user.is_open_to_work;
     document.getElementById('editProfileDesiredRole').value = state.user.desired_role || '';
 
-    document.getElementById('editProfileContacts').value = parseArray(state.user.contacts).join(', ');
+    tagInputs.editProfileContactsTags.setValues(parseArray(state.user.contacts));
 
     openModal('editProfileModal');
     refreshIcons();
@@ -1861,14 +1918,14 @@ async function handleEditProfileSubmit(e) {
     e.preventDefault();
     if (!validateFileSize('editProfileImage', 5)) return;
 
-    const profileContacts = document.getElementById('editProfileContacts').value.split(',').map(c => c.trim()).filter(Boolean);
+    const profileContacts = tagInputs.editProfileContactsTags.getValues();
     const formData = new FormData();
     formData.append('name', document.getElementById('editProfileName').value);
     formData.append('description', document.getElementById('editProfileDescription').value);
     formData.append('contacts', JSON.stringify(profileContacts));
 
     formData.append('role', document.getElementById('editProfileRole').value.trim());
-    formData.append('stack', document.getElementById('editProfileStack').value.trim());
+    formData.append('stack', tagInputs.editProfileStackTags.getValues().join(', '));
     formData.append('experience', document.getElementById('editProfileExperience').value);
     formData.append('level', document.getElementById('editProfileLevel').value);
     formData.append('github', document.getElementById('editProfileGithub').value.trim());
