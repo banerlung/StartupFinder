@@ -283,7 +283,6 @@ function updateAuthUI() {
     const profileMenu = document.getElementById('profileMenu');
     const mobileAuth = document.getElementById('mobileAuthButtons');
     const mobileAuthMenu = document.getElementById('mobileAuthMenu');
-    const guestInfoBtn = document.getElementById('guestInfoBtn');
     
     if (state.user) {
         authBtns.classList.add('hidden'); authBtns.classList.remove('md:flex');
@@ -297,12 +296,10 @@ function updateAuthUI() {
         document.getElementById('profileAvatar').innerHTML = avatarHtml;
         document.getElementById('userNameNav').textContent = state.user.name || state.user.email;
         document.getElementById('profileName').textContent = state.user.name || state.user.email;
-        guestInfoBtn.classList.add('hidden');
     } else {
         authBtns.classList.remove('hidden'); authBtns.classList.add('md:flex');
         profileMenu.classList.add('hidden'); profileMenu.classList.remove('md:flex');
         mobileAuth.classList.remove('hidden'); mobileAuthMenu.classList.add('hidden');
-        guestInfoBtn.classList.remove('hidden');
     }
 }
 function toggleProfileMenu() {
@@ -353,6 +350,10 @@ async function handleLogin(e) {
         reachGoal('login');
         document.getElementById('loginEmail').value = '';
         document.getElementById('loginPassword').value = '';
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+        
     } catch (err) { showToast('Ошибка соединения с сервером', 'error'); }
     finally { btn.disabled = false; btn.textContent = 'Войти'; }
 }
@@ -397,12 +398,14 @@ async function handleVerify(e) {
         if (!res.ok) { showToast(data.error?.message || 'Неверный код', 'error'); return; }
         state.token = data.token;
         localStorage.setItem('token', data.token);
-        await loadUser();
         closeModal('verifyModal');
         showToast('Email подтверждён! Добро пожаловать!', 'success');
         reachGoal('register');
         document.getElementById('verifyCode').value = '';
         state.pendingVerifyEmail = null;
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
     } catch (err) { showToast('Ошибка соединения с сервером', 'error'); }
     finally { btn.disabled = false; btn.textContent = 'Подтвердить'; }
 }
@@ -461,10 +464,11 @@ function handleLogout() {
     localStorage.removeItem('token');
     state.authLoaded = true;
     document.body.classList.remove('auth-loading');
-    updateAuthUI();
     closeModal('logoutModal');
-    navigate('home');
     showToast('Вы вышли из аккаунта', 'success');
+    setTimeout(() => {
+            location.reload();
+        }, 1000);
 }
 
 // ============ НАСТРОЙКИ ============
@@ -1975,7 +1979,6 @@ function initModalKeys() {
         }
     });
     document.addEventListener('click', (e) => {
-    if (!e.target.closest('#guestInfoBtn')) closeGuestInfoMenu();
     if (!e.target.closest('#profileMenu')) document.getElementById('profileDropdown').classList.add('hidden');
 });
 }
@@ -2082,7 +2085,6 @@ if (!navigator.onLine) {
 
 function toggleGuestInfoMenu() {
     const menu = document.getElementById('guestInfoMenu');
-    const btn = document.querySelector('#guestInfoBtn > button');
     const isHidden = menu.classList.toggle('hidden');
     if (btn) btn.setAttribute('aria-expanded', !isHidden);
 }
@@ -2090,6 +2092,6 @@ function toggleGuestInfoMenu() {
 function closeGuestInfoMenu() {
     const menu = document.getElementById('guestInfoMenu');
     if (menu) menu.classList.add('hidden');
-    const btn = document.querySelector('#guestInfoBtn > button');
+
     if (btn) btn.setAttribute('aria-expanded', 'false');
 }

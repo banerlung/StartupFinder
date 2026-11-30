@@ -56,22 +56,6 @@
           <i data-lucide="sun" class="w-5 h-5 theme-icon-light"></i>
           <i data-lucide="moon" class="w-5 h-5 theme-icon-dark hidden"></i>
         </button>
-        <!-- Кнопка информации для гостей -->
-<div id="guestInfoBtn" class="relative hidden md:block">
-  <button onclick="toggleGuestInfoMenu()" class="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" title="Правовая информация" aria-expanded="false" aria-haspopup="true" aria-label="Правовая информация">
-    <i data-lucide="info" class="w-5 h-5"></i>
-  </button>
-  <div id="guestInfoMenu" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-gray-900 rounded-lg shadow-lg border border-gray-200 dark:border-gray-800 overflow-hidden" role="menu">
-    <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-gray-800 transition-colors" role="menuitem">
-      <i data-lucide="shield-check" class="w-4 h-4"></i>
-      <span>Политика конфиденциальности</span>
-    </a>
-    <a href="terms.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-600 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-gray-800 transition-colors" role="menuitem">
-      <i data-lucide="file-text" class="w-4 h-4"></i>
-      <span>Пользовательское соглашение</span>
-    </a>
-  </div>
-</div>
 
         <div id="authButtons" class="hidden md:flex items-center gap-2">
           <button onclick="openModal('loginModal')" class="px-4 py-2 text-sm font-normal text-gray-700 dark:text-gray-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" id="loginB">Войти</button>
