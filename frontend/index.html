@@ -38,7 +38,7 @@
 <script src="vendor/lucide.min.js?v=20261124" defer></script>
 
 <link rel="stylesheet" href="vendor/fonts.css?v=20261123">
-<link rel="stylesheet" href="style.css?v=20261201">
+<link rel="stylesheet" href="style.css?v=20261202">
 <base target="_blank">
 </head>
 <body class="auth-loading bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-300">
@@ -874,13 +874,12 @@
 </div>
 <div>
 <label class="block text-sm font-semibold mb-2">По стеку</label>
-<div id="filterStackTags" class="flex flex-wrap gap-2 mb-2"></div>
-<input type="text" id="filterStackInput" placeholder="Например: React и нажмите Enter" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
+<div class="tag-input" id="filterStackChips"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Например: React" maxlength="60"><button type="button" class="tag-input-add">+ Добавить</button></div></div>
 </div>
 <div>
 <label class="block text-sm font-semibold mb-2">По вакансии</label>
-<input type="text" id="filterVacancyInput" placeholder="Например: дизайнер" class="input-field w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none">
-<p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5">Покажем проекты, где ищут такого специалиста</p>
+<div class="tag-input" id="filterVacancyChips"><div class="tag-input-chips"></div><div class="tag-input-row"><input type="text" class="tag-input-field input-field flex-1 px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:outline-none" placeholder="Например: дизайнер" maxlength="60"><button type="button" class="tag-input-add">+ Добавить</button></div></div>
+<p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5">Покажем проекты, где ищут этих специалистов</p>
 </div>
 <div>
 <label class="block text-sm font-semibold mb-3">По оплате</label>
@@ -1095,7 +1094,7 @@
   </svg>
   <span class="text-sm font-normal text-zinc-300">Нет подключения к интернету</span>
 </div>
-<script src="main.js?v=20261201" defer></script>
+<script src="main.js?v=20261202" defer></script>
 <!-- Яндекс.Метрика: загружается ТОЛЬКО после согласия пользователя на cookies. При отказе данные не собираются. -->
 <script>
 (function () {

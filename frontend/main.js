@@ -18,7 +18,6 @@ let state = {
     deletingStartupId: null,
     pendingVerifyEmail: null,
     pendingResetEmail: null,
-    filterStacks: [],
     expandedStartups: new Set(),
     authLoaded: false,
     people: [],
@@ -33,7 +32,6 @@ let isLoadingMore = false;
 document.addEventListener('DOMContentLoaded', async () => {
     initTheme();
     initIcons();
-    initTagInputs();
     initCharCounters();
     initModalKeys();
     await loadUser();
@@ -1315,26 +1313,15 @@ function setQuickFilter(filter) {
     loadStartups(true);
 }
 
-function openFiltersModal() { openModal('filtersModal'); renderFilterStackTags(); refreshIcons(); }
-function renderFilterStackTags() {
-    const container = document.getElementById('filterStackTags');
-    container.innerHTML = state.filterStacks.map((s, i) => `
-        <span class="tag">
-            ${escapeHtml(s)}
-            <button type="button" onclick="removeFilterStack(${i})" aria-label="Удалить фильтр"><i data-lucide="x" class="w-3 h-3"></i></button>
-        </span>
-    `).join('');
-    refreshIcons();
-}
-function removeFilterStack(idx) { state.filterStacks.splice(idx, 1); renderFilterStackTags(); }
+function openFiltersModal() { openModal('filtersModal'); refreshIcons(); }
 
 function applyFilters() {
-    state.currentFilter.stack = [...state.filterStacks];
+    state.currentFilter.stack = tagInputs.filterStackChips ? tagInputs.filterStackChips.getValues() : [];
     const payment = document.querySelector('input[name="paymentFilter"]:checked').value;
     state.currentFilter.payment = payment;
     const category = document.getElementById('filterCategory').value;
     state.currentFilter.category = category;
-    const vacancy = document.getElementById('filterVacancyInput').value.trim();
+    const vacancy = tagInputs.filterVacancyChips ? tagInputs.filterVacancyChips.getValues().join(', ') : '';
     state.currentFilter.vacancy = vacancy;
     document.querySelectorAll('.filter-chip').forEach(chip => {
         const f = chip.dataset.filter;
@@ -1347,7 +1334,7 @@ function applyFilters() {
         }
     });
     closeModal('filtersModal');
-    const count = state.filterStacks.length + (payment !== 'all' ? 1 : 0) + (category !== 'all' ? 1 : 0);
+    const count = state.currentFilter.stack.length + (payment !== 'all' ? 1 : 0) + (category !== 'all' ? 1 : 0) + (vacancy ? 1 : 0);
     const badge = document.getElementById('activeFiltersCount');
     if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
     else { badge.classList.add('hidden'); }
@@ -1355,14 +1342,14 @@ function applyFilters() {
 }
 
 function resetFilters() {
-    state.filterStacks = [];
     state.currentFilter.stack = [];
     state.currentFilter.payment = 'all';
     state.currentFilter.category = 'all';
+    state.currentFilter.vacancy = '';
     document.querySelector('input[name="paymentFilter"][value="all"]').checked = true;
     document.getElementById('filterCategory').value = 'all';
-    document.getElementById('filterStackInput').value = '';
-    renderFilterStackTags();
+    tagInputs.filterStackChips?.clear();
+    tagInputs.filterVacancyChips?.clear();
     document.getElementById('activeFiltersCount').classList.add('hidden');
     loadStartups(true);
 }
@@ -1439,7 +1426,8 @@ function removeTag(id, idx) {
 function initAllTagInputs() {
     ['createStackTags', 'createVacanciesTags', 'createContactsTags',
      'editStartupStackTags', 'editVacanciesTags', 'editContactsTags',
-     'editProfileStackTags', 'editProfileContactsTags'
+     'editProfileStackTags', 'editProfileContactsTags',
+     'filterStackChips', 'filterVacancyChips'
     ].forEach(initTagInput);
 }
 document.addEventListener('DOMContentLoaded', initAllTagInputs);
@@ -1955,20 +1943,6 @@ async function handleEditProfileSubmit(e) {
 }
 
 // ============ TAG INPUTS ============
-function initTagInputs() {
-    document.getElementById('filterStackInput')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            const val = e.target.value.trim();
-            if (val && !state.filterStacks.map(x => x.toLowerCase()).includes(val.toLowerCase())) {
-                state.filterStacks.push(val);
-                renderFilterStackTags();
-                e.target.value = '';
-            }
-        }
-    });
-}
-
 function initCharCounters() {
     document.getElementById('createDescription')?.addEventListener('input', (e) => { document.getElementById('createDescCount').textContent = e.target.value.length; });
     document.getElementById('editStartupDescription')?.addEventListener('input', (e) => { document.getElementById('editDescCount').textContent = e.target.value.length; });
