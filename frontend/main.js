@@ -845,7 +845,7 @@ function renderStartupCard(startup, animate = true) {
                     </div>
                     <div class="flex items-center gap-3">
                         <p class="text-xs font-normal text-gray-400 dark:text-gray-500">${timeAgo}</p>
-                        <button type="button" onclick="copyStartupLink(${startup.id})" class="text-xs text-gray-400 hover:text-brand-600 transition-colors inline-flex items-center gap-1" title="Скопировать ссылку на проект"><i data-lucide="link" class="w-3 h-3"></i>Ссылка</button>
+                        <button type="button" onclick="shareStartup(${startup.id})" class="text-xs text-brand-600 hover:text-brand-500 font-semibold transition-colors inline-flex items-center gap-1" title="Поделиться проектом"><i data-lucide="link" class="w-3 h-3"></i>Поделиться</button>
                     </div>
                 </div>
             </div>
@@ -1666,6 +1666,12 @@ async function showStartupPage(id) {
     state.currentPage = 'startup';
     window.scrollTo({ top: 0 });
 
+    const shareEl = document.getElementById('startupPageShareActions');
+    if (shareEl) {
+        shareEl.innerHTML = `<button onclick="shareStartup(${id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-brand-400 text-brand-600 text-xs font-semibold rounded-lg transition-colors"><i data-lucide="link" class="w-3.5 h-3.5"></i>Поделиться</button>`;
+        refreshIcons();
+    }
+
     const box = document.getElementById('startupPageContent');
     box.innerHTML = '<div class="skeleton h-64 rounded-xl"></div>';
     try {
@@ -1689,15 +1695,44 @@ async function showStartupPage(id) {
     }
 }
 
-function copyStartupLink(id) {
-    const url = `https://startup-finder.ru/startup/${id}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url)
-            .then(() => showToast('Ссылка на проект скопирована', 'success'))
-            .catch(() => showToast(url, 'info'));
-    } else {
-        showToast(url, 'info');
+// ============ ПОДЕЛИТЬСЯ ССЫЛКОЙ ============
+async function shareUrl(url, title, text) {
+    // 1. На телефонах — системное меню «Поделиться» (Telegram, VK, почта...)
+    if (navigator.share) {
+        try {
+            await navigator.share({ title, text, url });
+            return;
+        } catch (e) {
+            if (e.name === 'AbortError') return; // пользователь сам закрыл меню
+        }
     }
+    // 2. На десктопе — копирование в буфер обмена
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast('Ссылка скопирована — отправьте другу!', 'success');
+    } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Ссылка скопирована', 'success'); }
+        catch (err) { showToast(url, 'info'); }
+        document.body.removeChild(ta);
+    }
+}
+
+function shareStartup(id) {
+    shareUrl(`https://startup-finder.ru/startup/${id}`, 'Проект на StartupFinder', 'Проект ищет команду — посмотри на StartupFinder');
+}
+
+function shareUserProfile(id) {
+    if (!id) return;
+    shareUrl(`https://startup-finder.ru/user/${id}`, 'Профиль участника — StartupFinder', 'Профиль специалиста на StartupFinder');
+}
+
+function shareMyProfile() {
+    if (!state.user) { openModal('loginModal'); return; }
+    shareUserProfile(state.user.id);
 }
 
 async function showUserProfile(id) {
@@ -1708,6 +1743,12 @@ async function showUserProfile(id) {
     document.getElementById('userProfilePage').classList.add('active');
     state.currentPage = 'userProfile';
     window.scrollTo({ top: 0 });
+
+    const shareProfileEl = document.getElementById('userProfileShareActions');
+    if (shareProfileEl) {
+        shareProfileEl.innerHTML = `<button onclick="shareUserProfile(${id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 hover:border-brand-400 text-brand-600 text-xs font-semibold rounded-lg transition-colors"><i data-lucide="link" class="w-3.5 h-3.5"></i>Поделиться</button>`;
+        refreshIcons();
+    }
 
     const contentEl = document.getElementById('userProfileContent');
     const startupsEl = document.getElementById('userProfileStartups');
