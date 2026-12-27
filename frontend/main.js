@@ -108,6 +108,7 @@ function handleRoute() {
     else if (path === '/profile') navigate('profile', false);
     else if (path === '/my-startups') navigate('myStartups', false);
     else if (path === '/settings') navigate('settings', false);
+    else if (path.startsWith('/startup/')) showStartupPage(parseInt(path.split('/')[2], 10));
     else if (path.startsWith('/user/')) showUserProfile(parseInt(path.split('/')[2], 10));
     else navigate('home', false);
 }
@@ -829,9 +830,11 @@ function renderStartupCard(startup, animate = true) {
                 <div class="flex-1 min-w-0">
                 `}
                     <div class="startup-card-head">
+                        <a href="/startup/${startup.id}" target="_self" class="hover:text-brand-600 transition-colors">
                         <h3 class="font-semibold tracking-tight text-gray-900 dark:text-white break-words leading-tight">
                             ${escapeHtml(startup.name)}
                         </h3>
+                        </a>
                         <div class="flex flex-col items-end gap-1.5 flex-shrink-0" style="align-self:flex-start">
                         ${startup.is_paid
                          ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 bg-green-500/10 text-green-600 dark:text-green-400 text-xs font-semibold rounded-full" style="white-space:nowrap"><i data-lucide="wallet" class="w-3 h-3"></i>С оплатой</span>'
@@ -840,7 +843,10 @@ function renderStartupCard(startup, animate = true) {
                         ${startup.category && CATEGORY_LABELS[startup.category] ? `<span class="inline-flex items-center px-2.5 py-1 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 text-xs font-semibold rounded-full" style="white-space:nowrap">${CATEGORY_LABELS[startup.category]}</span>` : ''}
                         </div>
                     </div>
-                    <p class="text-xs font-normal text-gray-400 dark:text-gray-500">${timeAgo}</p>
+                    <div class="flex items-center gap-3">
+                        <p class="text-xs font-normal text-gray-400 dark:text-gray-500">${timeAgo}</p>
+                        <button type="button" onclick="copyStartupLink(${startup.id})" class="text-xs text-gray-400 hover:text-brand-600 transition-colors inline-flex items-center gap-1" title="Скопировать ссылку на проект"><i data-lucide="link" class="w-3 h-3"></i>Ссылка</button>
+                    </div>
                 </div>
             </div>
 
@@ -1635,6 +1641,65 @@ async function loadProfileData() {
 }
 
 // ============ ПУБЛИЧНЫЙ ПРОФИЛЬ УЧАСТНИКА ============
+// ============ СТРАНИЦА ОДНОГО ПРОЕКТА (/startup/:id) ============
+async function fetchStartupById(id) {
+    // Список отдаёт максимум 20 за раз — идём постранично до нужного проекта.
+    for (let offset = 0; offset < 1000; offset += 20) {
+        const res = await fetch(`${API_URL}/api/startups?limit=20&offset=${offset}&payment=all`, { headers: authHeaders() });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const list = data.startups || [];
+        const found = list.find(s => Number(s.id) === Number(id));
+        if (found) return found;
+        if (!data.hasMore || list.length === 0) break;
+    }
+    return null;
+}
+
+async function showStartupPage(id) {
+    if (!id) return navigate('home');
+    if (window.location.pathname !== `/startup/${id}`) {
+        window.history.pushState({}, '', `/startup/${id}`);
+    }
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('startupPage').classList.add('active');
+    state.currentPage = 'startup';
+    window.scrollTo({ top: 0 });
+
+    const box = document.getElementById('startupPageContent');
+    box.innerHTML = '<div class="skeleton h-64 rounded-xl"></div>';
+    try {
+        const startup = await fetchStartupById(id);
+        if (!startup) {
+            box.innerHTML = `
+                <div class="text-center py-16 bg-gray-50 dark:bg-gray-900/30 rounded-2xl">
+                    <h2 class="text-xl font-bold mb-2">Проект не найден</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Возможно, он был удалён</p>
+                    <button onclick="navigate('home')" class="px-6 py-3 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-semibold transition-colors">На главную</button>
+                </div>`;
+            refreshIcons();
+            return;
+        }
+        box.innerHTML = renderStartupCard(startup, true);
+        refreshIcons();
+        initAllComments();
+    } catch (e) {
+        box.innerHTML = `<div class="text-center py-16 text-gray-500">Не удалось загрузить проект. <button onclick="showStartupPage(${id})" class="text-brand-600 font-semibold hover:underline">Повторить</button></div>`;
+        refreshIcons();
+    }
+}
+
+function copyStartupLink(id) {
+    const url = `https://startup-finder.ru/startup/${id}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url)
+            .then(() => showToast('Ссылка на проект скопирована', 'success'))
+            .catch(() => showToast(url, 'info'));
+    } else {
+        showToast(url, 'info');
+    }
+}
+
 async function showUserProfile(id) {
     if (!id) return navigate('home');
     if (state.user && Number(state.user.id) === Number(id)) return navigate('profile');
