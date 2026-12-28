@@ -205,6 +205,88 @@ async function handleChangePassword(e) {
     }
 }
 
+// ============ ПРИОРИТЕТ ПРОЕКТОВ ПОД СТЕК И РОЛЬ (умный порядок ленты) ============
+function getFeedPriorityEnabled() {
+    return localStorage.getItem('sf_feed_priority') !== 'off';
+}
+
+// Берём стек и желаемую роль из профиля пользователя (ничего не скрываем — только меняем порядок).
+function getMatchProfile() {
+    if (!state.user) return null;
+    const stack = String(state.user.stack || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+    const desiredRole = String(state.user.desired_role || '').trim().toLowerCase();
+    const roleWords = desiredRole.split(/[^a-zа-яё0-9+#]+/).filter(w => w.length >= 3);
+    if (!stack.length && !desiredRole) return null;
+    return { stack, desiredRole, roleWords };
+}
+
+// Стек: +2 балла за каждую совпавшую технологию.
+// Желаемая роль: +5 баллов, если в вакансиях проекта есть нужная роль (вес больше стека).
+function calcMatchScore(startup, profile) {
+    if (!startup || !profile) return 0;
+    let score = 0;
+    const projStack = (Array.isArray(startup.stack) ? startup.stack.join(', ') : String(startup.stack || '')).toLowerCase();
+    for (const tech of profile.stack) {
+        if (tech && projStack.includes(tech)) score += 2;
+    }
+    if (profile.desiredRole || profile.roleWords.length) {
+        const vacancies = parseArray(startup.vacancies).map(v => String(v).toLowerCase());
+        for (const vac of vacancies) {
+            const phraseHit = profile.desiredRole.length >= 3 && (vac.includes(profile.desiredRole) || profile.desiredRole.includes(vac));
+            const wordHit = profile.roleWords.some(w => vac.includes(w));
+            if (phraseHit || wordHit) { score += 5; break; }
+        }
+    }
+    return score;
+}
+
+// Переставляем уже отрисованные карточки в DOM (без перерисовки — комментарии и отклики не дёргаются).
+function applyFeedPriority() {
+    const grid = document.getElementById('projectsGrid');
+    if (!grid) return;
+    const cards = Array.from(grid.children).filter(el => el.classList && el.classList.contains('startup-card'));
+    if (!cards.length) return;
+
+    window.__sfCardSeq = window.__sfCardSeq || 0;
+    cards.forEach(c => {
+        if (!c.dataset.cardSeq) c.dataset.cardSeq = String(++window.__sfCardSeq);
+    });
+
+    const profile = getFeedPriorityEnabled() ? getMatchProfile() : null;
+
+    cards.sort((a, b) => {
+        if (profile) {
+            const idA = Number(a.id.replace('startup-card-', ''));
+            const idB = Number(b.id.replace('startup-card-', ''));
+            const sa = calcMatchScore(state.startups.find(x => Number(x.id) === idA), profile);
+            const sb = calcMatchScore(state.startups.find(x => Number(x.id) === idB), profile);
+            if (sb !== sa) return sb - sa;
+        }
+        return Number(a.dataset.cardSeq) - Number(b.dataset.cardSeq);
+    });
+
+    cards.forEach(c => grid.appendChild(c));
+}
+
+function loadFeedPrioritySetting() {
+    const cb = document.getElementById('settingsFeedPriority');
+    if (cb) cb.checked = getFeedPriorityEnabled();
+}
+
+function saveFeedPriority(cb) {
+    localStorage.setItem('sf_feed_priority', cb.checked ? 'on' : 'off');
+    applyFeedPriority();
+    if (cb.checked) {
+        if (!getMatchProfile()) {
+            showToast('Включено! Заполните стек и желаемую роль в профиле, чтобы приоритет сработал', 'info');
+        } else {
+            showToast('Умный порядок включён — лента подстроена под вас', 'success');
+        }
+    } else {
+        showToast('Умный порядок выключен — обычная лента', 'success');
+    }
+}
+
 async function loadNotificationSettings() {
     if (!state.user) return;
     try {
@@ -267,6 +349,7 @@ async function loadUser() {
         document.body.classList.remove('auth-loading');
         updateAuthUI();
         loadNotificationSettings();
+        loadFeedPrioritySetting();
         loadMyResponses();
     } catch (e) {
         state.token = null;
@@ -569,6 +652,7 @@ async function loadStartups(reset = false) {
             refreshIcons();
             initAllComments();
         }
+        applyFeedPriority();
         if (reset && state.startups.length === 0) {
             document.getElementById('projectsEmpty').classList.remove('hidden');
         }
