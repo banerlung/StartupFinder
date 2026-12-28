@@ -206,9 +206,15 @@
   </div>
 </div>
 </div>
-<div class="inline-flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg mb-8">
+<div class="flex flex-wrap items-center gap-3 mb-8">
+<div class="inline-flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
   <button id="tabProjects" onclick="switchMainTab('projects')" class="px-4 py-2 rounded-md text-sm font-medium bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-white transition-all">Проекты</button>
   <button id="tabPeople" onclick="switchMainTab('people')" class="px-4 py-2 rounded-md text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all">Люди</button>
+</div>
+<label class="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg text-sm font-medium cursor-pointer hover:border-brand-400" style="user-select:none transition-colors">
+  <input type="checkbox" class="feed-priority-toggle w-4 h-4 rounded border-gray-300 text-brand-500 focus:ring-brand-500" onchange="saveFeedPriority(this)">
+  <span>Под меня <span class="text-xs text-gray-400">· мой стек</span></span>
+</label>
 </div>
 <p id="searchResultsInfo" class="hidden text-sm text-gray-500 dark:text-gray-400 mb-4 flex items-center gap-1.5"><i data-lucide="search" class="w-4 h-4"></i><span id="searchResultsText"></span></p>
 <div id="projectsGrid" class="space-y-6"></div>
@@ -588,7 +594,7 @@
 </div>
 </div>
 <label class="flex items-start gap-3 cursor-pointer">
-<input type="checkbox" id="settingsFeedPriority" onchange="saveFeedPriority(this)" class="mt-1 w-5 h-5 rounded border-gray-300 text-brand-500 focus:ring-brand-500">
+<input type="checkbox" id="settingsFeedPriority" class="feed-priority-toggle mt-1 w-5 h-5 rounded border-gray-300 text-brand-500 focus:ring-brand-500" onchange="saveFeedPriority(this)">
 <div>
 <div class="text-sm font-semibold">Подбирать проекты под мой профиль</div>
 <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Проекты с твоим стеком и желаемой ролью поднимаются в ленте выше. Для вошедших в аккаунт — берётся стек и желаемая роль из профиля.</div>
@@ -1128,7 +1134,7 @@
   </svg>
   <span class="text-sm font-normal text-zinc-300">Нет подключения к интернету</span>
 </div>
-<script src="/main.js?v=20261230b" defer></script>
+<script src="/main.js?v=20261230c" defer></script>
 <!-- Яндекс.Метрика: загружается ТОЛЬКО после согласия пользователя на cookies. При отказе данные не собираются. -->
 <script>
 (function () {

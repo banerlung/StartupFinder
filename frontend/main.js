@@ -207,7 +207,8 @@ async function handleChangePassword(e) {
 
 // ============ ПРИОРИТЕТ ПРОЕКТОВ ПОД СТЕК И РОЛЬ (умный порядок ленты) ============
 function getFeedPriorityEnabled() {
-    return localStorage.getItem('sf_feed_priority') !== 'off';
+    // По умолчанию ВЫКЛЮЧЕНО: лента идёт как обычно, пока пользователь сам не включит.
+    return localStorage.getItem('sf_feed_priority') === 'on';
 }
 
 // Берём стек и желаемую роль из профиля пользователя (ничего не скрываем — только меняем порядок).
@@ -268,22 +269,39 @@ function applyFeedPriority() {
     cards.forEach(c => grid.appendChild(c));
 }
 
-function loadFeedPrioritySetting() {
-    const cb = document.getElementById('settingsFeedPriority');
-    if (cb) cb.checked = getFeedPriorityEnabled();
+function syncFeedPriorityToggles(value) {
+    document.querySelectorAll('.feed-priority-toggle').forEach(cb => { cb.checked = value; });
 }
 
-function saveFeedPriority(cb) {
-    localStorage.setItem('sf_feed_priority', cb.checked ? 'on' : 'off');
+function loadFeedPrioritySetting() {
+    syncFeedPriorityToggles(getFeedPriorityEnabled());
     applyFeedPriority();
-    if (cb.checked) {
+}
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(loadFeedPrioritySetting, 0);
+});
+
+function saveFeedPriority(cb) {
+    const wantOn = cb.checked;
+    // Для гостей подбор бесполезен (неоткуда взять стек) — предлагаем войти.
+    if (wantOn && !state.user) {
+        syncFeedPriorityToggles(false);
+        localStorage.setItem('sf_feed_priority', 'off');
+        showToast('Войдите в аккаунт — тогда лента подстроится под ваш стек', 'info');
+        openModal('loginModal');
+        return;
+    }
+    localStorage.setItem('sf_feed_priority', wantOn ? 'on' : 'off');
+    syncFeedPriorityToggles(wantOn);
+    applyFeedPriority();
+    if (wantOn) {
         if (!getMatchProfile()) {
-            showToast('Включено! Заполните стек и желаемую роль в профиле, чтобы приоритет сработал', 'info');
+            showToast('Включено! Заполните стек и желаемую роль в профиле, чтобы подбор сработал', 'info');
         } else {
-            showToast('Умный порядок включён — лента подстроена под вас', 'success');
+            showToast('Лента подстроена под ваш стек и роль', 'success');
         }
     } else {
-        showToast('Умный порядок выключен — обычная лента', 'success');
+        showToast('Обычная лента по дате', 'info');
     }
 }
 
